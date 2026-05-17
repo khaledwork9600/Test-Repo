@@ -1,0 +1,63 @@
+# Default values for postgres.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+replicaCount: 1
+logLevel: info
+storage:
+  size: 1Gi
+  walStorageSize: 1Gi
+  storageClass: ''
+
+resources:
+  requests:
+    memory: "4Gi"
+    cpu: "2"
+  limits:
+    memory: "8Gi"
+    cpu: "4"
+
+imageName: quay-registry-quay-quay-enterprise.apps.ocp-hub.takamol.eg/takamol/postgres:17
+
+database:
+  name: sonarqube
+  owner: sonarqube
+
+
+parameters:
+  # Some very basic Postgres settings
+  max_connections: '300'
+  log_checkpoints: 'on'
+  pg_stat_statements.max: '10000'
+  pg_stat_statements.track: 'all'
+  hot_standby_feedback: 'on'
+  # Container images work fine with sysv shared memory
+  shared_memory_type: 'sysv'
+  dynamic_shared_memory_type: 'sysv'
+  # Recommended settings based on EDB best-practices
+  bgwriter_lru_maxpages: '1000'
+  bgwriter_lru_multiplier: '4'
+  bgwriter_delay: '20ms'
+  #For sonarqube:
+  maintenance_work_mem: '615MB'
+  shared_buffers: '3GB' # 25–40% of available memory.
+  work_mem: '14MB'
+  vacuum_cost_limit: '800'
+  checkpoint_timeout: '600s'
+  checkpoint_warning: '60s'
+  wal_buffers: '64MB'
+  max_wal_size: '1GB'
+  cpu_tuple_cost: '0.03'
+  effective_cache_size: '5GB' # 75% of available memory.
+  random_page_cost: '1.1'
+  autovacuum_vacuum_cost_delay: '5ms'
+  #For sonarqube:
+  autovacuum_max_workers: '5'
+  autovacuum_naptime: '2min'
+  autovacuum_vacuum_cost_limit: '1000'
+  log_min_duration_statement: '1000'
+  log_autovacuum_min_duration: '0'
+  log_connections: 'on'
+  #log_disconnections: 'off'
+  log_lock_waits: 'on'
+  log_temp_files: '0'

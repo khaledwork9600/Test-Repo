@@ -1,0 +1,12 @@
+#---
+## See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/backup/#scheduled-backups
+# apiVersion: postgresql.k8s.enterprisedb.io/v1
+# kind: ScheduledBackup
+# metadata:
+#   name: pg-liferay-backup
+# spec:
+#   schedule: '0 0 0 * * *'
+#   backupOwnerReference: self
+#   cluster:
+#     name: pg-liferay
+#   immediate: true

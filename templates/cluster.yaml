@@ -1,0 +1,78 @@
+apiVersion: postgresql.k8s.enterprisedb.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+  {{- include "postgres.labels" . | nindent 4 }}
+  {{- with .Values.additionalLabels }}
+    {{ toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  instances: {{ .Values.replicaCount }}
+  logLevel: {{ .Values.logLevel }}
+  # https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/rolling_update/
+  primaryUpdateStrategy: unsupervised
+  # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/private_edb_registries/#operand-images
+  imageName: {{ .Values.imageName }}
+  # Adjust storage to the needed requirements
+  # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/storage/
+  storage:
+    size: {{ .Values.storage.size }}
+  # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/storage/#volume-for-wal
+  walStorage:
+    size: {{ .Values.storage.walStorageSize }}
+
+  # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/scheduling/#isolating-postgresql-workloads
+  #affinity:
+  # nodeSelector:
+  # node-role.kubernetes.io/postgres: ""
+  # tolerations:
+  # - key: node-role.kubernetes.io/postgres
+  # operator: Exists
+  # effect: NoSchedule
+  # enablePodAntiAffinity: true
+  # topologyKey: kubernetes.io/hostname
+  # podAntiAffinityType: required
+
+  # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/resource_management/
+  resources: {{ toYaml .Values.resources | nindent 4 }}
+
+  bootstrap:
+    initdb:
+      database: {{ .Values.database.name }}
+      owner: {{ .Values.database.owner }}
+      encoding: UTF8
+      localeCType: C
+      localeCollate: C
+
+  postgresql:
+    # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/tde/
+    # epas:
+    #   tde:
+    #     enabled: true
+    #     secretKeyRef:
+    #       name: tde-key-lr
+    #       key: key
+  
+  # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/postgresql_conf/
+  parameters: {{ toYaml .Values.parameters | nindent 4 }}
+
+  # # See https://www.enterprisedb.com/docs/postgres_for_kubernetes/latest/backup/
+  # backup:
+  # barmanObjectStore:
+  # destinationPath: "s3://k8s-bucket/"
+  # endpointURL: "http://192.168.56.92:9000"
+  # s3Credentials:
+  # accessKeyId:
+  # name: minio-secret
+  # #key: ACCESS_KEY_ID
+  # key: MINIO_ACCESS_KEY
+  # secretAccessKey:
+  # name: minio-secret
+  # #key: ACCESS_SECRET_KEY
+  # key: MINIO_SECRET_KEY
+  # data:
+  # compression: gzip
+  # wal:
+  # compression: gzip
